@@ -1,6 +1,11 @@
-# Uses the existing Super Mario game image as the base (serves on port 80).
-# Replace this with your own game source/build if you have it.
 FROM abhipraydh96/super-mario:latest
+
+# Patch the old OS packages so the Trivy image scan passes
+USER root
+RUN apt-get update \
+ && apt-get -y upgrade \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/*
 
 ARG GIT_SHA=local
 LABEL org.opencontainers.image.revision=$GIT_SHA
