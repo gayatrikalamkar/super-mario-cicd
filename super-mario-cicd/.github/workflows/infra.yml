@@ -1,0 +1,72 @@
+name: Infra (EKS + ArgoCD)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Create or tear down everything
+        type: choice
+        options: [apply, destroy]
+        default: apply
+
+env:
+  AWS_REGION: ap-southeast-1
+  CLUSTER_NAME: EKS_CLOUD
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: ap-southeast-1
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform init + validate
+        working-directory: EKS-TF
+        run: |
+          terraform init
+          terraform validate
+
+      # ---------- APPLY ----------
+      - name: Terraform plan
+        if: inputs.action == 'apply'
+        working-directory: EKS-TF
+        run: terraform plan -out=tfplan
+
+      - name: Terraform apply
+        if: inputs.action == 'apply'
+        working-directory: EKS-TF
+        run: terraform apply -auto-approve tfplan
+
+      - name: Connect to cluster
+        if: inputs.action == 'apply'
+        run: |
+          aws eks update-kubeconfig --name $CLUSTER_NAME --region $AWS_REGION
+          kubectl get nodes
+
+      - name: Install ArgoCD and register the app
+        if: inputs.action == 'apply'
+        run: |
+          kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply --server-side -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+          kubectl -n argocd rollout status deploy/argocd-server --timeout=300s
+          kubectl -n argocd patch svc argocd-server -p '{"spec":{"type":"LoadBalancer"}}'
+          sed "s|REPO_URL|https://github.com/${{ github.repository }}.git|" argocd/application.yaml | kubectl apply -f -
+
+      # ---------- DESTROY ----------
+      - name: Remove load balancers first (otherwise VPC delete hangs)
+        if: inputs.action == 'destroy'
+        run: |
+          aws eks update-kubeconfig --name $CLUSTER_NAME --region $AWS_REGION || true
+          kubectl delete -f argocd/application.yaml --ignore-not-found --timeout=120s || true
+          kubectl delete svc mario-service -n default --ignore-not-found || true
+          kubectl delete svc argocd-server -n argocd --ignore-not-found || true
+          sleep 90
+
+      - name: Terraform destroy
+        if: inputs.action == 'destroy'
+        working-directory: EKS-TF
+        run: terraform destroy -auto-approve
