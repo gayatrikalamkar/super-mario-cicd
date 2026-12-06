@@ -14,6 +14,6 @@ spec:
     spec:
       containers:
       - name: mario-container
-        image: abhipraydh96/super-mario   # CI replaces this line with <dockerhub-user>/super-mario:<git-sha>
+        image: gayatrikalamkar/super-mario:228611ea4640dd504359fe925a5e3eab0733898c
         ports:
         - containerPort: 80
