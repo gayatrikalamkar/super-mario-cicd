@@ -41,7 +41,7 @@ jobs:
 
       # 3. Trivy: source/dependency + secret scan (blocks on HIGH/CRITICAL)
       - name: Trivy filesystem scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.35.0
         with:
           scan-type: fs
           scanners: vuln,secret
@@ -51,7 +51,7 @@ jobs:
 
       # 3b. Trivy: Dockerfile / Kubernetes misconfiguration report (informational)
       - name: Trivy config scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.35.0
         with:
           scan-type: config
           severity: HIGH,CRITICAL
@@ -63,7 +63,7 @@ jobs:
 
       # 5. Trivy: image scan (blocks on CRITICAL; change to HIGH,CRITICAL to be stricter)
       - name: Trivy image scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.35.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
           severity: CRITICAL
