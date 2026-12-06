@@ -36,7 +36,7 @@ jobs:
           mvn -B sonar:sonar
           -Dsonar.projectKey=super-mario
           -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }}
-          -Dsonar.token=${{ secrets.SONAR_TOKEN }}
+          -Dsonar.login=${{ secrets.SONAR_TOKEN }}
           -Dsonar.qualitygate.wait=true
 
       # 3. Trivy: source/dependency + secret scan (blocks on HIGH/CRITICAL)
