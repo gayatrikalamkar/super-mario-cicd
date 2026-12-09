@@ -14,3 +14,4 @@ public final class App {
         System.out.println(banner());
     }
 }
+/**EOF */
