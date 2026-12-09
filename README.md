@@ -82,4 +82,4 @@ kubectl get svc mario-service                                 # EXTERNAL-IP → 
 - The `src/` Maven module is a small placeholder so Maven, Sonar and JaCoCo have code to process. The game itself comes from the base image in `Dockerfile`. Swap in your own game source when you have it.
 - Never commit AWS keys. They live only in GitHub secrets.
 
-Thankyouuu
+END OF THE FILE
