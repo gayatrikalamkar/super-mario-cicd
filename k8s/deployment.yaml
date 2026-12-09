@@ -14,6 +14,6 @@ spec:
     spec:
       containers:
       - name: mario-container
-        image: gayatrikalamkar/super-mario:228611ea4640dd504359fe925a5e3eab0733898c
+        image: gayatrikalamkar/super-mario:8dbf954d2e31a8dfa1786ddb97e85169d18c62f2
         ports:
         - containerPort: 80
