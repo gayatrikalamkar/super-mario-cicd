@@ -53,19 +53,22 @@ data "aws_subnets" "public" {
 # -------------------------
 
 resource "aws_eks_cluster" "example" {
-  name     = "EKS_CLOUD"
+  name     = local.cluster_name
   role_arn = aws_iam_role.example.arn
 
-  # Attach cluster to VPC subnets
   vpc_config {
     subnet_ids = data.aws_subnets.public.ids
   }
 
-  # Ensure IAM Role permissions are created before the cluster
+  # NEW: send control plane logs to CloudWatch
+  enabled_cluster_log_types = ["api", "audit", "authenticator"]
+
   depends_on = [
     aws_iam_role_policy_attachment.example-AmazonEKSClusterPolicy,
+    aws_cloudwatch_log_group.eks_cluster, # NEW: the log group must exist first
   ]
 }
+
 
 # -------------------------
 # IAM Role for Node Group
@@ -119,10 +122,11 @@ resource "aws_eks_node_group" "example" {
 
   # Auto-scaling configuration for node group
   scaling_config {
-    desired_size = 1  # Default number of nodes
-    max_size     = 2  # Maximum number of nodes
-    min_size     = 1  # Minimum number of nodes
+    desired_size = 2  # was 1
+    max_size     = 3  # was 2
+    min_size     = 2  # was 1
   }
+
 
   # EC2 instance type for worker nodes
   instance_types = ["c7i-flex.large"]
