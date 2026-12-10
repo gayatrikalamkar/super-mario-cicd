@@ -11,4 +11,3 @@ class AppTest {
         assertTrue(App.banner().contains("Mario"));
     }
 }
-/**EOF */
